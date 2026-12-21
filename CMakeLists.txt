@@ -2,6 +2,7 @@ cmake_minimum_required(VERSION 3.24)
 project(cudatf VERSION 0.1.0 LANGUAGES C)
 include(CTest)
 include(GNUInstallDirs)
+include(CMakePackageConfigHelpers)
 
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_C_STANDARD_REQUIRED ON)
@@ -24,7 +25,16 @@ target_link_libraries(cudatf_engine PRIVATE LibLZMA::LibLZMA OpenSSL::Crypto Thr
 if(CMAKE_C_COMPILER_ID MATCHES "Clang|GNU")
   target_compile_options(cudatf_engine PRIVATE -Wall -Wextra -Wpedantic -fno-fast-math -ffp-contract=off)
 endif()
-install(TARGETS cudatf_engine)
+set_target_properties(cudatf_engine PROPERTIES EXPORT_NAME engine)
+set(package_dir "${CMAKE_INSTALL_LIBDIR}/cmake/cudatf")
+configure_package_config_file(cmake/cudatfConfig.cmake.in
+  "${CMAKE_CURRENT_BINARY_DIR}/cudatfConfig.cmake" INSTALL_DESTINATION "${package_dir}")
+write_basic_package_version_file("${CMAKE_CURRENT_BINARY_DIR}/cudatfConfigVersion.cmake"
+  VERSION "${PROJECT_VERSION}" COMPATIBILITY SameMinorVersion)
+install(TARGETS cudatf_engine EXPORT cudatfTargets)
+install(EXPORT cudatfTargets NAMESPACE cudatf:: DESTINATION "${package_dir}")
+install(FILES "${CMAKE_CURRENT_BINARY_DIR}/cudatfConfig.cmake"
+  "${CMAKE_CURRENT_BINARY_DIR}/cudatfConfigVersion.cmake" DESTINATION "${package_dir}")
 install(DIRECTORY include/ctf DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}")
 
 if(CUDATF_DEMO)
@@ -53,6 +63,8 @@ if(BUILD_TESTING)
     target_link_libraries(branch_test PRIVATE cudatf::engine)
     add_test(NAME branch COMMAND branch_test "${arena}")
     add_test(NAME transaction COMMAND batch_test "${arena}" relay)
+    add_test(NAME scorecards COMMAND "${Python3_EXECUTABLE}"
+      "${CMAKE_CURRENT_SOURCE_DIR}/tools/verify.py" "${CMAKE_CURRENT_SOURCE_DIR}/benchmarks/m5.json")
     add_test(NAME cli COMMAND "${Python3_EXECUTABLE}"
       "${CMAKE_CURRENT_SOURCE_DIR}/tests/cli.py" "$<TARGET_FILE:cudatf>")
   endif()

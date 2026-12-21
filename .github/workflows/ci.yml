@@ -36,6 +36,12 @@ jobs:
           cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
           cmake --build build --parallel 3
           ctest --test-dir build --output-on-failure
+      - name: Link a separate C project against the installed library
+        run: |
+          cmake --install build --prefix "$PWD/build/prefix"
+          cmake -S examples/embed -B build/embed -DCMAKE_PREFIX_PATH="$PWD/build/prefix"
+          cmake --build build/embed
+          build/embed/branch build/relay
       - name: Exercise all 1,024 worlds
         run: |
           python3 tools/benchmark.py --workers 2 --runs 2 --output build/results.json
