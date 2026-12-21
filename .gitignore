@@ -1,0 +1,17 @@
+/build*/
+/out/
+/local/
+__pycache__/
+*.py[cod]
+.DS_Store
+*.vpk
+*.bsp
+*.nav
+*.dem
+*.bin
+*.dylib
+*.so
+*.dll
+*.o
+*.a
+.env*
