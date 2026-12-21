@@ -87,4 +87,6 @@ This repository contains the simulation core, C headers, tests, examples and
 benchmark tooling. It links against system libraries. The demonstration GIF
 is an excerpt of a separately rendered replay using local Team Fortress 2
 content. The repository contains no game installation, map archives, models,
-textures, renderer or trained weights. License selection is pending.
+textures, renderer or trained weights. The [MIT license](../LICENSE) covers the
+software and its documentation, excluding the [demo GIF](demo.gif).
+See [Valve's video policy](https://store.steampowered.com/video_policy) for the replay.

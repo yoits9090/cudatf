@@ -40,3 +40,8 @@ an Apple M5 with eight CPU workers. Timing covers simulation only.
 
 The current build uses simplified rules and weapons. It runs without CUDA,
 a game client or a GPU.
+
+## License
+
+[MIT](LICENSE). The [demo GIF](docs/demo.gif) contains Valve game content and
+is excluded from the software license. See [Valve's video policy](https://store.steampowered.com/video_policy).
